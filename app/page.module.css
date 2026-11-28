@@ -23,12 +23,25 @@
   white-space: nowrap;
 }
 
-/* Sötét szakasz a lime ívvel és a ponttal (a terv 3333px magas frame-jéből 2253px) */
+/* Növekvő vonalhálózat a hero után (teljes képernyős) */
+.network {
+  position: relative;
+  height: 100svh;
+  min-height: 480px;
+  background: var(--ink);
+}
+
+.networkCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sötét szakasz az ívvel: a pont görgetésre halad rajta (a terv 3333px magas frame-jéből 2253px) */
 .timeline {
   position: relative;
   background: var(--ink);
   height: 117.34vw;
-  overflow: hidden;
 }
 
 .curve {
@@ -36,13 +49,5 @@
   left: 8.59vw; /* 167px − a stroke túlnyúlása */
   top: 0;
   width: 11.41vw; /* 219px */
-  height: auto;
-}
-
-.dot {
-  position: absolute;
-  left: 14.01vw; /* 269px */
-  top: 31.46vw; /* 1684 − 1080 = 604px */
-  width: 1.77vw; /* 34px */
   height: auto;
 }

@@ -1,3 +1,5 @@
+import GrowingNetwork from "@/components/GrowingNetwork";
+import Timeline from "@/components/Timeline";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -8,12 +10,11 @@ export default function Home() {
         <p className={styles.subtitle}>Diploma munka prototípus</p>
       </section>
 
-      <section className={styles.timeline} aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.curve} src="/curve.svg" alt="" width={219} height={2027} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.dot} src="/ellipse.svg" alt="" width={34} height={34} />
+      <section className={styles.network} aria-hidden="true">
+        <GrowingNetwork className={styles.networkCanvas} />
       </section>
+
+      <Timeline className={styles.timeline} curveClassName={styles.curve} />
     </main>
   );
 }
