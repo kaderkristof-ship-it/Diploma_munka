@@ -16,6 +16,13 @@ const ATTRACT = 36; // ekkora távolságból húz egy vonzópont (px)
 const KILL = 7; // ennyire megközelítve a vonzópont "elfogy" (px)
 const AREA_PER_ATTRACTOR = 220; // px² / vonzópont, kisebb = sűrűbb háló
 const STEPS_PER_FRAME = 2;
+// Vonalvastagság: a kezdőpontoknál vastag, kifelé haladva vékonyodik
+const ROOT_WIDTH = 3.2;
+const TIP_WIDTH = 0.5;
+const TAPER = 22; // ennyi lépés után nagyjából harmadára vékonyodik
+function widthAt(depth: number) {
+  return TIP_WIDTH + (ROOT_WIDTH - TIP_WIDTH) * Math.exp(-depth / TAPER);
+}
 const HOLD_MS = 1600; // ennyi ideig marad kész állapotban
 const FADE_MS = 900;
 
@@ -25,6 +32,7 @@ type Sim = {
   nx: Float32Array; // ágpontok x
   ny: Float32Array; // ágpontok y
   parent: Int32Array;
+  depth: Int32Array; // hány lépésre van a kezdőponttól
   count: number;
   ax: Float32Array; // vonzópontok
   ay: Float32Array;
@@ -46,6 +54,7 @@ function addNode(sim: Sim, x: number, y: number, parent: number) {
   sim.nx[i] = x;
   sim.ny[i] = y;
   sim.parent[i] = parent;
+  sim.depth[i] = parent < 0 ? 0 : sim.depth[parent] + 1;
   const k = key(sim, x, y);
   const bucket = sim.grid.get(k);
   if (bucket) bucket.push(i);
@@ -62,6 +71,7 @@ function createSim(w: number, h: number): Sim {
     nx: new Float32Array(maxNodes),
     ny: new Float32Array(maxNodes),
     parent: new Int32Array(maxNodes),
+    depth: new Int32Array(maxNodes),
     count: 0,
     ax: new Float32Array(attractors),
     ay: new Float32Array(attractors),
@@ -164,16 +174,26 @@ export default function GrowingNetwork({ className }: { className?: string }) {
 
     const drawSegments = (ids: number[]) => {
       ctx.strokeStyle = LINE_COLOR;
-      ctx.lineWidth = 1;
       ctx.lineCap = "round";
-      ctx.beginPath();
+      // vastagság szerint csoportosítva rajzolunk, hogy kevés stroke() hívás legyen
+      const buckets = new Map<number, number[]>();
       for (const i of ids) {
-        const p = sim.parent[i];
-        if (p < 0) continue;
-        ctx.moveTo(sim.nx[p], sim.ny[p]);
-        ctx.lineTo(sim.nx[i], sim.ny[i]);
+        if (sim.parent[i] < 0) continue;
+        const w = Math.round(widthAt(sim.depth[i]) * 4) / 4;
+        const b = buckets.get(w);
+        if (b) b.push(i);
+        else buckets.set(w, [i]);
       }
-      ctx.stroke();
+      for (const [w, list] of buckets) {
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        for (const i of list) {
+          const p = sim.parent[i];
+          ctx.moveTo(sim.nx[p], sim.ny[p]);
+          ctx.lineTo(sim.nx[i], sim.ny[i]);
+        }
+        ctx.stroke();
+      }
     };
 
     const reset = () => {

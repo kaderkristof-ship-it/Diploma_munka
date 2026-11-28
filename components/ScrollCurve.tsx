@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-// A Figma "Vector 1" íve (219×2027-es viewBox). A pont görgetésre végigmegy rajta,
+// A Figma "Vector 1" íve (217×2026-es viewBox). A pont görgetésre végigmegy rajta,
 // a vonal csak a pont mögött (a már bejárt szakaszon) látszik.
 const PATH =
-  "M62.021 0.60376C33.521 90.6038 -6.37901 315.304 62.021 494.104C147.521 717.604 211.021 696.104 216.021 938.104C220.021 1131.7 96.021 1458.44 33.521 1597.6C4.35433 1708.27 -30.779 1948.6 62.021 2024.6";
+  "M61.021 0.30188C32.521 90.3019 -7.37901 315.002 61.021 493.802C146.521 717.302 210.021 695.802 215.021 937.802C219.021 1131.4 95.021 1458.14 32.521 1597.3C3.35433 1707.97 -31.779 1948.3 61.021 2024.3";
 
 type Props = {
   className?: string;
@@ -57,15 +57,15 @@ export default function ScrollCurve({ className, trackRef }: Props) {
   return (
     <svg
       className={className}
-      viewBox="0 0 219 2027"
-      width={219}
-      height={2027}
+      viewBox="0 0 217 2026"
+      width={217}
+      height={2026}
       fill="none"
       overflow="visible"
       aria-hidden="true"
     >
-      <path ref={pathRef} d={PATH} stroke="#D9FD83" strokeWidth={4} />
-      <circle ref={dotRef} cx={62.021} cy={0.6} r={17} fill="#D9FD83" />
+      <path ref={pathRef} d={PATH} stroke="#D9FD83" strokeWidth={2} />
+      <circle ref={dotRef} cx={61.021} cy={0.3} r={9} fill="#D9FD83" />
     </svg>
   );
 }
