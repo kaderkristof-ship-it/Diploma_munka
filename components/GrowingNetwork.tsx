@@ -5,11 +5,11 @@ import { useEffect, useRef } from "react";
 /**
  * Növekvő, elágazó vonalhálózat ("space colonization" algoritmus).
  * Véletlenszerű vonzópontokat szórunk szét, és néhány kezdőpontból ágak nőnek
- * feléjük. Ha a hálózat kitöltötte a felületet, elhalványul és újrakezdődik.
+ * feléjük. Csak egyszer nő ki, amikor a görgetéssel odaérünk, utána úgy marad.
  */
 
 const LINE_COLOR = "#d9fd83";
-const BG_COLOR = "#171715";
+const BG_COLOR = "#121212";
 
 const SEGMENT = 4; // egy új ágszakasz hossza (px)
 const ATTRACT = 36; // ekkora távolságból húz egy vonzópont (px)
@@ -23,8 +23,6 @@ const TAPER = 22; // ennyi lépés után nagyjából harmadára vékonyodik
 function widthAt(depth: number) {
   return TIP_WIDTH + (ROOT_WIDTH - TIP_WIDTH) * Math.exp(-depth / TAPER);
 }
-const HOLD_MS = 1600; // ennyi ideig marad kész állapotban
-const FADE_MS = 900;
 
 type Sim = {
   w: number;
@@ -175,9 +173,7 @@ export default function GrowingNetwork({ className }: { className?: string }) {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let sim: Sim;
     let raf = 0;
-    let visible = false;
-    let phase: "grow" | "hold" | "fade" = "grow";
-    let phaseStart = 0;
+    let state: "waiting" | "growing" | "done" = "waiting";
     let idleSteps = 0;
 
     const clear = () => {
@@ -223,57 +219,49 @@ export default function GrowingNetwork({ className }: { className?: string }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sim = createSim(rect.width, rect.height);
       clear();
-      phase = "grow";
       idleSteps = 0;
-      if (reduceMotion) {
-        // mozgáscsökkentés esetén egyből a kész hálót mutatjuk
-        for (let s = 0; s < 2000; s++) {
-          const added = step(sim);
-          drawSegments(added);
-          if (!added.length) break;
-        }
-      }
     };
 
-    const tick = (t: number) => {
+    /** A teljes háló kirajzolása egy lépésben (mozgáscsökkentés vagy átméretezés után). */
+    const growInstantly = () => {
+      for (let s = 0; s < 5000; s++) {
+        const added = step(sim);
+        drawSegments(added);
+        if (!added.length) break;
+      }
+      state = "done";
+    };
+
+    const tick = () => {
       raf = 0;
-      if (!visible) return;
-      if (phase === "grow") {
-        for (let s = 0; s < STEPS_PER_FRAME; s++) {
-          const added = step(sim);
-          drawSegments(added);
-          idleSteps = added.length ? 0 : idleSteps + 1;
-        }
-        if (idleSteps > 6 || sim.aliveCount === 0) {
-          phase = "hold";
-          phaseStart = t;
-        }
-      } else if (phase === "hold") {
-        if (t - phaseStart > HOLD_MS) {
-          phase = "fade";
-          phaseStart = t;
-        }
-      } else {
-        // fokozatos elhalványulás a háttérszínbe
-        ctx.globalAlpha = 0.12;
-        ctx.fillStyle = BG_COLOR;
-        ctx.fillRect(0, 0, sim.w, sim.h);
-        ctx.globalAlpha = 1;
-        if (t - phaseStart > FADE_MS) reset();
+      for (let s = 0; s < STEPS_PER_FRAME; s++) {
+        const added = step(sim);
+        drawSegments(added);
+        idleSteps = added.length ? 0 : idleSteps + 1;
+      }
+      if (idleSteps > 6 || sim.aliveCount === 0) {
+        state = "done"; // kész, többé nem nő újra
+        return;
       }
       raf = requestAnimationFrame(tick);
     };
 
-    const start = () => {
-      if (!raf && !reduceMotion) raf = requestAnimationFrame(tick);
-    };
-
     reset();
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-    });
+    // Akkor indul, amikor a háló sávjának legalább a negyede látszik.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || state !== "waiting") return;
+        io.disconnect();
+        if (reduceMotion) {
+          growInstantly();
+        } else {
+          state = "growing";
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.25 },
+    );
     io.observe(canvas);
 
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -282,11 +270,14 @@ export default function GrowingNetwork({ className }: { className?: string }) {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         const w = canvas.getBoundingClientRect().width;
-        // mobilon a címsor eltűnése is resize-t okoz: csak szélességváltozásra indulunk újra
+        // mobilon a címsor eltűnése is resize-t okoz: csak szélességváltozásra rajzolunk újra
         if (Math.abs(w - lastWidth) < 1) return;
         lastWidth = w;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
         reset();
-        start();
+        // ha már elindult, az új méretben animáció nélkül, készen jelenik meg
+        if (state !== "waiting") growInstantly();
       }, 200);
     };
     window.addEventListener("resize", onResize);
