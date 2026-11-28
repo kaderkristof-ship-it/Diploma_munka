@@ -1,0 +1,48 @@
+/* Hero: 1920×1080-as lime blokk */
+.hero {
+  background: var(--lime);
+  min-height: max(56.25vw, 100svh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 4.01vw; /* 77px */
+}
+
+.title {
+  margin: 0;
+  font-size: max(11.04vw, 3.5rem); /* 212px a terven */
+  font-weight: 400;
+  line-height: normal;
+}
+
+.subtitle {
+  margin: -1.3vw 0 0 0.73vw; /* a cím alatt, 91px-től indul */
+  font-size: max(4.01vw, 1.25rem); /* 77px a terven */
+  font-weight: 400;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* Sötét szakasz a lime ívvel és a ponttal (a terv 3333px magas frame-jéből 2253px) */
+.timeline {
+  position: relative;
+  background: var(--ink);
+  height: 117.34vw;
+  overflow: hidden;
+}
+
+.curve {
+  position: absolute;
+  left: 8.59vw; /* 167px − a stroke túlnyúlása */
+  top: 0;
+  width: 11.41vw; /* 219px */
+  height: auto;
+}
+
+.dot {
+  position: absolute;
+  left: 14.01vw; /* 269px */
+  top: 31.46vw; /* 1684 − 1080 = 604px */
+  width: 1.77vw; /* 34px */
+  height: auto;
+}
