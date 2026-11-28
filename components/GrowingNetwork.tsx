@@ -14,7 +14,7 @@ const BG_COLOR = "#171715";
 const SEGMENT = 4; // egy új ágszakasz hossza (px)
 const ATTRACT = 36; // ekkora távolságból húz egy vonzópont (px)
 const KILL = 7; // ennyire megközelítve a vonzópont "elfogy" (px)
-const AREA_PER_ATTRACTOR = 220; // px² / vonzópont, kisebb = sűrűbb háló
+const AREA_PER_ATTRACTOR = 240; // px² / vonzópont, kisebb = sűrűbb háló
 const STEPS_PER_FRAME = 2;
 // Vonalvastagság: a kezdőpontoknál vastag, kifelé haladva vékonyodik
 const ROOT_WIDTH = 3.2;
@@ -38,16 +38,23 @@ type Sim = {
   ay: Float32Array;
   alive: Uint8Array;
   aliveCount: number;
-  grid: Map<number, number[]>; // térbeli rács az ágpontokhoz
-  cell: number;
+  // Minden vonzópont megjegyzi a hozzá legközelebbi ágpontot. Így lépésenként csak az
+  // új ágpontok környékét kell átnézni, nem az egész hálót (ettől nem szaggat).
+  closest: Int32Array;
+  closestD: Float32Array;
+  // statikus rács a vonzópontokhoz (láncolt lista: cellafej + következő)
+  cellHead: Int32Array;
+  cellNext: Int32Array;
   cols: number;
+  rows: number;
+  // lépésenkénti irány-összegzés újrahasznosított tömbökben
+  dirX: Float32Array;
+  dirY: Float32Array;
+  touched: Int32Array;
 };
 
-function key(sim: Sim, x: number, y: number) {
-  const cx = Math.floor(x / sim.cell);
-  const cy = Math.floor(y / sim.cell);
-  return cy * sim.cols + cx;
-}
+const ATTRACT_SQ = ATTRACT * ATTRACT;
+const KILL_SQ = KILL * KILL;
 
 function addNode(sim: Sim, x: number, y: number, parent: number) {
   const i = sim.count++;
@@ -55,16 +62,37 @@ function addNode(sim: Sim, x: number, y: number, parent: number) {
   sim.ny[i] = y;
   sim.parent[i] = parent;
   sim.depth[i] = parent < 0 ? 0 : sim.depth[parent] + 1;
-  const k = key(sim, x, y);
-  const bucket = sim.grid.get(k);
-  if (bucket) bucket.push(i);
-  else sim.grid.set(k, [i]);
+
+  // a környező vonzópontok legközelebbi ágpontjának frissítése
+  const cx = Math.floor(x / ATTRACT);
+  const cy = Math.floor(y / ATTRACT);
+  for (let gy = cy - 1; gy <= cy + 1; gy++) {
+    if (gy < 0 || gy >= sim.rows) continue;
+    for (let gx = cx - 1; gx <= cx + 1; gx++) {
+      if (gx < 0 || gx >= sim.cols) continue;
+      for (let a = sim.cellHead[gy * sim.cols + gx]; a >= 0; a = sim.cellNext[a]) {
+        if (!sim.alive[a]) continue;
+        const dx = sim.ax[a] - x;
+        const dy = sim.ay[a] - y;
+        const d = dx * dx + dy * dy;
+        if (d < KILL_SQ) {
+          sim.alive[a] = 0;
+          sim.aliveCount--;
+        } else if (d < ATTRACT_SQ && d < sim.closestD[a]) {
+          sim.closestD[a] = d;
+          sim.closest[a] = i;
+        }
+      }
+    }
+  }
   return i;
 }
 
 function createSim(w: number, h: number): Sim {
   const attractors = Math.round((w * h) / AREA_PER_ATTRACTOR);
   const maxNodes = attractors * 4 + 64;
+  const cols = Math.ceil(w / ATTRACT) + 1;
+  const rows = Math.ceil(h / ATTRACT) + 1;
   const sim: Sim = {
     w,
     h,
@@ -77,13 +105,24 @@ function createSim(w: number, h: number): Sim {
     ay: new Float32Array(attractors),
     alive: new Uint8Array(attractors).fill(1),
     aliveCount: attractors,
-    grid: new Map(),
-    cell: ATTRACT,
-    cols: Math.ceil(w / ATTRACT) + 1,
+    closest: new Int32Array(attractors).fill(-1),
+    closestD: new Float32Array(attractors).fill(Infinity),
+    cellHead: new Int32Array(cols * rows).fill(-1),
+    cellNext: new Int32Array(attractors),
+    cols,
+    rows,
+    dirX: new Float32Array(maxNodes),
+    dirY: new Float32Array(maxNodes),
+    touched: new Int32Array(maxNodes),
   };
-  for (let i = 0; i < attractors; i++) {
-    sim.ax[i] = Math.random() * w;
-    sim.ay[i] = Math.random() * h;
+  for (let a = 0; a < attractors; a++) {
+    const x = Math.random() * w;
+    const y = Math.random() * h;
+    sim.ax[a] = x;
+    sim.ay[a] = y;
+    const c = Math.floor(y / ATTRACT) * cols + Math.floor(x / ATTRACT);
+    sim.cellNext[a] = sim.cellHead[c];
+    sim.cellHead[c] = a;
   }
   const roots = Math.max(3, Math.round((w * h) / 160000));
   for (let r = 0; r < roots; r++) {
@@ -94,49 +133,24 @@ function createSim(w: number, h: number): Sim {
 
 /** Egy növekedési lépés. Visszaadja az új szakaszok indexeit. */
 function step(sim: Sim): number[] {
-  const dirX = new Map<number, number>();
-  const dirY = new Map<number, number>();
-  const attractSq = ATTRACT * ATTRACT;
-  const killSq = KILL * KILL;
-
+  let touchedCount = 0;
   for (let a = 0; a < sim.ax.length; a++) {
-    if (!sim.alive[a]) continue;
-    const x = sim.ax[a];
-    const y = sim.ay[a];
-    const cx = Math.floor(x / sim.cell);
-    const cy = Math.floor(y / sim.cell);
-    let best = -1;
-    let bestD = attractSq;
-    for (let oy = -1; oy <= 1; oy++) {
-      for (let ox = -1; ox <= 1; ox++) {
-        const bucket = sim.grid.get((cy + oy) * sim.cols + (cx + ox));
-        if (!bucket) continue;
-        for (const n of bucket) {
-          const dx = x - sim.nx[n];
-          const dy = y - sim.ny[n];
-          const d = dx * dx + dy * dy;
-          if (d < bestD) {
-            bestD = d;
-            best = n;
-          }
-        }
-      }
-    }
-    if (best < 0) continue;
-    if (bestD < killSq) {
-      sim.alive[a] = 0;
-      sim.aliveCount--;
-      continue;
-    }
-    const len = Math.sqrt(bestD);
-    dirX.set(best, (dirX.get(best) ?? 0) + (x - sim.nx[best]) / len);
-    dirY.set(best, (dirY.get(best) ?? 0) + (y - sim.ny[best]) / len);
+    const n = sim.closest[a];
+    if (n < 0 || !sim.alive[a]) continue;
+    const len = Math.sqrt(sim.closestD[a]);
+    if (sim.dirX[n] === 0 && sim.dirY[n] === 0) sim.touched[touchedCount++] = n;
+    sim.dirX[n] += (sim.ax[a] - sim.nx[n]) / len;
+    sim.dirY[n] += (sim.ay[a] - sim.ny[n]) / len;
   }
 
   const added: number[] = [];
-  for (const [n, sx] of dirX) {
-    if (sim.count >= sim.nx.length) break;
-    const sy = dirY.get(n) ?? 0;
+  for (let t = 0; t < touchedCount; t++) {
+    const n = sim.touched[t];
+    const sx = sim.dirX[n];
+    const sy = sim.dirY[n];
+    sim.dirX[n] = 0;
+    sim.dirY[n] = 0;
+    if (sim.count >= sim.nx.length) continue;
     // kis véletlen rezgés, hogy az ágak organikusabbak legyenek
     const jx = sx + (Math.random() - 0.5) * 0.35;
     const jy = sy + (Math.random() - 0.5) * 0.35;
@@ -198,9 +212,14 @@ export default function GrowingNetwork({ className }: { className?: string }) {
 
     const reset = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      // a vászon újrafoglalása drága, ezért csak méretváltozáskor csináljuk
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sim = createSim(rect.width, rect.height);
       clear();
