@@ -95,8 +95,8 @@ function makeMover([bx, by]: [number, number], amp: number): Mover {
     by,
     ax: amp * (0.6 + 0.4 * r()),
     ay: amp * (0.6 + 0.4 * r()),
-    fx: 0.00025 + 0.00035 * r(),
-    fy: 0.00025 + 0.00035 * r(),
+    fx: 0.0005 + 0.0006 * r(),
+    fy: 0.0005 + 0.0006 * r(),
     px: r() * Math.PI * 2,
     py: r() * Math.PI * 2,
   };
@@ -119,8 +119,8 @@ export default function InternetArt() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const movers = [
-      ...HUBS.map((p) => makeMover(p, reduceMotion ? 0 : 22)),
-      ...FLOATERS.map((p) => makeMover(p, reduceMotion ? 0 : 26)),
+      ...HUBS.map((p) => makeMover(p, reduceMotion ? 0 : 40)),
+      ...FLOATERS.map((p) => makeMover(p, reduceMotion ? 0 : 44)),
     ];
 
     let growStart = -1; // mikor kezdtek kinőni a kapcsolatok (-1 = még nem)
