@@ -7,11 +7,11 @@ import styles from "./Artwork.module.css";
  * Erdő: véletlen helyeken fekete kiindulópontok, amelyekből érhálózat ágazik ki
  * ("space colonization" algoritmus). Az ágak a csomóponttól kifelé feketéből
  * világoszöldbe váltanak, és a szomszédos hálók össze is nőhetnek.
- * A növekedést a görgetés vezérli: mire a szakasz aljára érsz, kész a háló.
+ * A növekedést a görgetés vezérli: mire a szakasz teljesen beúszik, kész a háló.
  */
 
 // A hatás területe a 1920×1080-as szakaszon belül (nagyjából középen)
-const AREA = { x: 500, y: 165, w: 920, h: 700 };
+const AREA = { x: 520, y: 250, w: 900, h: 640 };
 const ROOTS = 9;
 const NODE_SIZE = 16; // fekete kör átmérője a terven (közepes hálónál)
 
@@ -303,10 +303,10 @@ export default function ForestArt() {
 
     const progress = () => {
       if (reduceMotion) return 1;
-      // a szakasz negyede látszik → 0, a szakasz alja a képernyő aljánál → 1
+      // vízszintes görgetés: a szakasz negyede beúszott → 0, teljesen a képen van → 1
       const r = section.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = (vh - 0.25 * r.height - r.top) / Math.max(1, 0.75 * r.height);
+      const vw = window.innerWidth;
+      const p = (vw - 0.25 * r.width - r.left) / Math.max(1, 0.75 * r.width);
       return Math.min(1, Math.max(0, p));
     };
 
@@ -352,9 +352,11 @@ export default function ForestArt() {
 
     setup();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hscroll", render); // a vízszintes sáv elmozdult
     window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hscroll", render);
       window.removeEventListener("resize", onResize);
       clearTimeout(resizeTimer);
       if (raf) cancelAnimationFrame(raf);
