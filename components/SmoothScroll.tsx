@@ -7,7 +7,7 @@ import "lenis/dist/lenis.css";
 
 /**
  * Az egész oldal sima görgetése (Lenis, a GSAP órájával hajtva), és a szövegek
- * késleltetése: a szövegek egy kicsit lemaradnak a görgetéstől, majd utolérik.
+ * késleltetése a vízszintes részen: a szövegek egy kicsit lemaradnak a görgetéstől, majd utolérik.
  *
  * A lemaradást a --lag CSS-változó adja (px): a görgetés helye és egy GSAP-pal
  * késleltetett másolata közti különbség. A vízszintes részen a sáv pontosan
