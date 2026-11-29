@@ -1,6 +1,7 @@
-import { GREEN, conversation, forest, scent } from "@/lib/artwork";
+import { GREEN, forest, scent } from "@/lib/artwork";
 import GrowingNetwork from "./GrowingNetwork";
 export { default as InternetArt } from "./InternetArt";
+export { default as ConversationArt } from "./ConversationArt";
 import styles from "./Artwork.module.css";
 
 /** Közös 1920×1080-as rajzlap: a terv koordinátáival rajzolunk, a böngésző skáláz. */
@@ -19,42 +20,6 @@ function Squares({ nodes, size }: { nodes: [number, number][]; size: number }) {
         <rect key={`${x}-${y}`} x={x} y={y} width={size} height={size} />
       ))}
     </g>
-  );
-}
-
-const RINGS = 15;
-
-export function ConversationArt() {
-  return (
-    <Stage>
-      {conversation.map((g, gi) => {
-        const [ox, oy, ow, oh] = g.outer;
-        const [ix, iy, iw, ih] = g.inner;
-        return (
-          <g key={gi}>
-            {Array.from({ length: RINGS }, (_, k) => {
-              const t = k / (RINGS - 1); // 0 = legbelső, 1 = külső
-              const x = ix + (ox - ix) * t;
-              const y = iy + (oy - iy) * t;
-              const sx = (iw + (ow - iw) * t) / ow;
-              const sy = (ih + (oh - ih) * t) / oh;
-              const green = Math.round(255 * t).toString(16).padStart(2, "0");
-              const blue = Math.round(42 * t).toString(16).padStart(2, "0");
-              return (
-                <path
-                  key={k}
-                  d={g.d}
-                  transform={`translate(${x} ${y}) scale(${sx} ${sy})`}
-                  stroke={`#00${green}${blue}`}
-                  // a vastagság a terv szerint 9 → 1 px; a skálázást kiegyenlítjük
-                  strokeWidth={(9 - 8 * t) / ((sx + sy) / 2)}
-                />
-              );
-            })}
-          </g>
-        );
-      })}
-    </Stage>
   );
 }
 
