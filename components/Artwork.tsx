@@ -1,5 +1,6 @@
-import { GREEN, conversation, forest, internet, scent } from "@/lib/artwork";
+import { GREEN, conversation, forest, scent } from "@/lib/artwork";
 import GrowingNetwork from "./GrowingNetwork";
+export { default as InternetArt } from "./InternetArt";
 import styles from "./Artwork.module.css";
 
 /** Közös 1920×1080-as rajzlap: a terv koordinátáival rajzolunk, a böngésző skáláz. */
@@ -18,20 +19,6 @@ function Squares({ nodes, size }: { nodes: [number, number][]; size: number }) {
         <rect key={`${x}-${y}`} x={x} y={y} width={size} height={size} />
       ))}
     </g>
-  );
-}
-
-export function InternetArt() {
-  const { links } = internet;
-  return (
-    <Stage>
-      <g transform={`translate(${links.x} ${links.y})`} fill={GREEN}>
-        {links.paths.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-      <Squares nodes={internet.nodes} size={internet.nodeSize} />
-    </Stage>
   );
 }
 
