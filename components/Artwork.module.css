@@ -1,0 +1,26 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Erdő: a háló és a fekete kiindulópontok területe */
+.forestArea {
+  position: absolute;
+}
+
+.forestCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.forestNode {
+  position: absolute;
+  aspect-ratio: 1;
+  background: #000;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
