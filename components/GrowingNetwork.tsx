@@ -8,8 +8,6 @@ import { useEffect, useRef } from "react";
  * feléjük. Csak egyszer nő ki, amikor a görgetéssel odaérünk, utána úgy marad.
  */
 
-const LINE_COLOR = "#d9fd83";
-const BG_COLOR = "#121212";
 
 const SEGMENT = 4; // egy új ágszakasz hossza (px)
 const ATTRACT = 36; // ekkora távolságból húz egy vonzópont (px)
@@ -17,7 +15,7 @@ const KILL = 7; // ennyire megközelítve a vonzópont "elfogy" (px)
 const AREA_PER_ATTRACTOR = 240; // px² / vonzópont, kisebb = sűrűbb háló
 const STEPS_PER_FRAME = 2;
 // Vonalvastagság: a kezdőpontoknál vastag, kifelé haladva vékonyodik
-const ROOT_WIDTH = 3.2;
+const ROOT_WIDTH = 2.2;
 const TIP_WIDTH = 0.5;
 const TAPER = 22; // ennyi lépés után nagyjából harmadára vékonyodik
 function widthAt(depth: number) {
@@ -161,7 +159,13 @@ function step(sim: Sim): number[] {
   return added;
 }
 
-export default function GrowingNetwork({ className }: { className?: string }) {
+export default function GrowingNetwork({
+  className,
+  color = "#00FF2A",
+}: {
+  className?: string;
+  color?: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -172,18 +176,17 @@ export default function GrowingNetwork({ className }: { className?: string }) {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let sim: Sim;
+    let lineScale = 1; // kis képernyőn vékonyabb vonalak
     let raf = 0;
     let state: "waiting" | "growing" | "done" = "waiting";
     let idleSteps = 0;
 
     const clear = () => {
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = BG_COLOR;
-      ctx.fillRect(0, 0, sim.w, sim.h);
+      ctx.clearRect(0, 0, sim.w, sim.h); // átlátszó háttér
     };
 
     const drawSegments = (ids: number[]) => {
-      ctx.strokeStyle = LINE_COLOR;
+      ctx.strokeStyle = color;
       ctx.lineCap = "round";
       // vastagság szerint csoportosítva rajzolunk, hogy kevés stroke() hívás legyen
       const buckets = new Map<number, number[]>();
@@ -195,7 +198,7 @@ export default function GrowingNetwork({ className }: { className?: string }) {
         else buckets.set(w, [i]);
       }
       for (const [w, list] of buckets) {
-        ctx.lineWidth = w;
+        ctx.lineWidth = w * lineScale;
         ctx.beginPath();
         for (const i of list) {
           const p = sim.parent[i];
@@ -217,6 +220,7 @@ export default function GrowingNetwork({ className }: { className?: string }) {
         canvas.height = ch;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lineScale = Math.max(0.45, Math.min(1, rect.width / 1000));
       sim = createSim(rect.width, rect.height);
       clear();
       idleSteps = 0;
@@ -288,7 +292,7 @@ export default function GrowingNetwork({ className }: { className?: string }) {
       clearTimeout(resizeTimer);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [color]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

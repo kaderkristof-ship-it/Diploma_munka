@@ -1,8 +1,10 @@
-/* Színek és méretek a Figma "D_Teszt" frame alapján (1920px széles terv).
-   A méretek vw-ben vannak, hogy minden képernyőszélességen arányos maradjon. */
+/* Színek és betű a Figma "D_Teszt" terv alapján (1920px széles terv).
+   A méretek vw-ben vannak, hogy minden szélességen arányos maradjon. */
 :root {
-  --lime: #d9fd83;
-  --ink: #121212;
+  --ink: #171715;
+  --text: #1e1e1e;
+  --green: #00ff2a;
+  --bg: #ffffff;
 }
 
 *,
@@ -18,8 +20,8 @@ body {
 }
 
 body {
-  background: var(--ink);
-  color: var(--ink);
-  font-family: "Inter", system-ui, sans-serif;
-  font-weight: 400;
+  background: var(--bg);
+  color: #000;
+  font-family: "Turret Road", system-ui, sans-serif;
+  font-weight: 500;
 }

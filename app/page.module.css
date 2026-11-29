@@ -1,51 +1,65 @@
-/* Hero: 1920×1080-as lime blokk */
+/* Minden szakasz egy 1920×1080-as tervlap, arányosan skálázva.
+   1px a terven = 100vw / 1920 ≈ 0.0521vw */
+
+.hero,
+.section {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
 .hero {
-  background: var(--lime);
-  min-height: max(56.25vw, 100svh);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 4.01vw; /* 77px */
+  color: var(--ink);
 }
 
 .title {
+  position: absolute;
+  left: 9.06vw; /* 174px */
+  top: 17.03vw; /* 327px */
   margin: 0;
-  font-size: max(11.04vw, 3.5rem); /* 212px a terven */
-  font-weight: 400;
+  font-size: max(11.04vw, 3rem); /* 212px */
+  font-weight: 500;
   line-height: normal;
 }
 
 .subtitle {
-  margin: -1.3vw 0 0 0.73vw; /* a cím alatt, 91px-től indul */
-  font-size: max(4.01vw, 1.25rem); /* 77px a terven */
-  font-weight: 400;
+  position: absolute;
+  left: 9.48vw; /* 182px */
+  top: 28.13vw; /* 540px */
+  margin: 0;
+  font-size: max(4.01vw, 1.1rem); /* 77px */
+  font-weight: 700;
   line-height: normal;
   white-space: nowrap;
 }
 
-/* Sötét szakasz: a háttérben a növekvő érhálózat, előtte az ív a görgetésre haladó ponttal
-   (a terv 3333px magas frame-jéből 2253px) */
-.timeline {
-  position: relative;
-  background: var(--ink);
-  height: 117.34vw;
-  min-height: 100svh;
+.lead {
+  position: absolute;
+  left: 9.48vw; /* 182px */
+  top: 33.23vw; /* 638px */
+  width: 48.13vw; /* 924px */
+  margin: 0;
+  color: var(--text);
+  font-size: max(1.67vw, 0.7rem); /* 32px */
+  line-height: 1.5;
+  letter-spacing: -0.011em;
 }
 
-/* A háló a Figma szerint a sötét rész tetején egy 1920×1080-as sávot tölt ki */
-.networkCanvas {
+/* Szakaszcím és a két kis szöveg a bal alsó sarokban */
+.sectionTitle {
   position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 100%;
-  height: 56.25vw;
+  margin: 0;
+  font-size: max(4.01vw, 1.1rem); /* 77px */
+  font-weight: 700;
+  line-height: normal;
+  white-space: nowrap;
 }
 
-.curve {
+.note {
   position: absolute;
-  left: 8.65vw; /* 167px − a stroke túlnyúlása */
-  top: 0;
-  width: 11.3vw; /* 217px */
-  height: auto;
+  margin: 0;
+  font-size: max(1.25vw, 0.5rem); /* 24px */
+  font-weight: 500;
+  line-height: normal;
+  white-space: pre-line;
 }
