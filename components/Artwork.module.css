@@ -21,5 +21,6 @@
   position: absolute;
   aspect-ratio: 1;
   background: #000;
+  border-radius: 50%;
   transform: translate(-50%, -50%);
 }

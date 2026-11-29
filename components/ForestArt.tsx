@@ -13,7 +13,7 @@ import styles from "./Artwork.module.css";
 // A hatás területe a 1920×1080-as szakaszon belül (nagyjából középen)
 const AREA = { x: 500, y: 165, w: 920, h: 700 };
 const ROOTS = 9;
-const NODE_SIZE = 15.46; // fekete négyzet a terven
+const NODE_SIZE = 16; // fekete kör átmérője a terven (közepes hálónál)
 
 const SEGMENT = 4; // egy ágszakasz hossza (px)
 const ATTRACT = 34; // ekkora távolságból húz egy vonzópont (px)
@@ -22,9 +22,10 @@ const AREA_PER_ATTRACTOR = 130; // px² / vonzópont, kisebb = sűrűbb háló
 const MERGE = 18; // ennyire megközelítve két külön háló összenő (px)
 const MAX_BRIDGES = 2; // legfeljebb ennyi összenövés két háló között
 
-const ROOT_WIDTH = 2.4;
-const TIP_WIDTH = 0.5;
-const TAPER = 22;
+// Vastagság: az ág annál vastagabb, minél több ág nő ki belőle (befelé vastagszik)
+const TIP_WIDTH = 0.45;
+const WIDTH_GAIN = 0.4;
+const MAX_WIDTH = 8;
 const COLOR_LEVELS = 14;
 
 type Net = {
@@ -35,16 +36,21 @@ type Net = {
   count: number;
   stepEnd: number[]; // stepEnd[s] = ágpontok száma az s. lépés végén
   bridges: { a: number; b: number; step: number }[];
+  width: Float32Array; // a parent→i szakasz vastagsága
   gradDepth: number; // ennyi lépés alatt vált feketéből zöldre
 };
 
-/** Véletlen, egymástól kellően távoli kiindulópontok (0–1 közötti koordináták). */
-function randomRoots(): [number, number][] {
-  const pts: [number, number][] = [];
+type Root = [x: number, y: number, size: number];
+
+/** Véletlen, egymástól kellően távoli kiindulópontok (0–1 koordináták) és a hálók mérete. */
+function randomRoots(): Root[] {
+  const pts: Root[] = [];
   for (let tries = 0; pts.length < ROOTS && tries < 2000; tries++) {
     const a = Math.random() * Math.PI * 2;
     const r = Math.sqrt(Math.random()) * 0.4;
-    const p: [number, number] = [0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r];
+    // néhány nagy, több közepes és kicsi háló
+    const size = 0.3 + Math.pow(Math.random(), 1.5) * 1.6;
+    const p: Root = [0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, size];
     const minD = tries < 1500 ? 0.17 : 0.1;
     if (pts.every(([x, y]) => Math.hypot(x - p[0], (y - p[1]) * (AREA.h / AREA.w)) > minD)) pts.push(p);
   }
@@ -52,7 +58,7 @@ function randomRoots(): [number, number][] {
 }
 
 /** A teljes háló előre kiszámolva; a görgetés csak azt dönti el, mennyi látszik belőle. */
-function simulate(w: number, h: number, roots: [number, number][]): Net {
+function simulate(w: number, h: number, roots: Root[]): Net {
   // vonzópontok egy szabálytalan szélű, középen sűrűbb ellipszisben
   const ax: number[] = [];
   const ay: number[] = [];
@@ -72,6 +78,15 @@ function simulate(w: number, h: number, roots: [number, number][]): Net {
       ay.push(y * h);
     }
   }
+  // minden kiindulópont körül néhány vonzópont, hogy biztosan kinőjön belőle a háló
+  roots.forEach(([rx, ry]) => {
+    for (let k = 0; k < 8; k++) {
+      const ang = (k / 8) * Math.PI * 2 + Math.random() * 0.5;
+      const d = 14 + Math.random() * 16;
+      ax.push(Math.min(w - 1, Math.max(0, rx * w + Math.cos(ang) * d)));
+      ay.push(Math.min(h - 1, Math.max(0, ry * h + Math.sin(ang) * d)));
+    }
+  });
   const A = ax.length;
   const alive = new Uint8Array(A).fill(1);
   let aliveCount = A;
@@ -96,9 +111,12 @@ function simulate(w: number, h: number, roots: [number, number][]): Net {
     count: 0,
     stepEnd: [],
     bridges: [],
+    width: new Float32Array(max),
     gradDepth: Math.max(18, Math.min(w, h) * 0.22 / SEGMENT),
   };
   const tree = new Int32Array(max); // melyik kiindulóponthoz tartozik
+  // minden háló csak a saját hatósugarán belül nő → változatos méretek
+  const reach2 = roots.map(([, , size]) => (Math.min(w, h) * 0.3 * size) ** 2);
   // ágpontok rácsa az összenövés kereséséhez
   const nCell = MERGE * 2;
   const nCols = Math.ceil(w / nCell) + 1;
@@ -133,7 +151,11 @@ function simulate(w: number, h: number, roots: [number, number][]): Net {
           if (d < KILL_SQ) {
             alive[a] = 0;
             aliveCount--;
-          } else if (d < ATTRACT_SQ && d < closestD[a]) {
+          } else if (
+            d < ATTRACT_SQ &&
+            d < closestD[a] &&
+            (ax[a] - roots[root][0] * w) ** 2 + (ay[a] - roots[root][1] * h) ** 2 < reach2[root]
+          ) {
             closestD[a] = d;
             closest[a] = i;
           }
@@ -201,10 +223,15 @@ function simulate(w: number, h: number, roots: [number, number][]): Net {
     net.stepEnd.push(net.count);
     idle = net.count === before ? idle + 1 : 0;
   }
+  // vastagság a belőle kinövő ágak száma alapján
+  const desc = new Float32Array(net.count);
+  for (let i = net.count - 1; i >= roots.length; i--) desc[net.parent[i]] += desc[i] + 1;
+  for (let i = roots.length; i < net.count; i++) {
+    net.width[i] = Math.min(MAX_WIDTH, TIP_WIDTH + WIDTH_GAIN * Math.sqrt(desc[i]));
+  }
   return net;
 }
 
-const widthAt = (depth: number) => TIP_WIDTH + (ROOT_WIDTH - TIP_WIDTH) * Math.exp(-depth / TAPER);
 
 /** Fekete → világoszöld (#00FF2A) a csomóponttól való távolság szerint. */
 function colorLevel(depth: number, grad: number) {
@@ -219,7 +246,7 @@ const COLORS = Array.from({ length: COLOR_LEVELS }, (_, k) => {
 export default function ForestArt() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [roots, setRoots] = useState<[number, number][]>([]);
+  const [roots, setRoots] = useState<Root[]>([]);
 
   // a kiindulópontok minden betöltéskor máshol vannak
   useEffect(() => setRoots(randomRoots()), []);
@@ -250,12 +277,13 @@ export default function ForestArt() {
       };
       for (let i = lo; i < hi; i++) {
         const d = net.depth[i];
-        push(Math.round(widthAt(d) * 4) * 100 + colorLevel(d, net.gradDepth), i);
+        push(Math.round(net.width[i] * 4) * 100 + colorLevel(d, net.gradDepth), i);
       }
       net.bridges.forEach((br, bi) => {
         if (br.step > from && br.step <= to) {
           const d = Math.max(net.depth[br.a], net.depth[br.b]);
-          push(Math.round(widthAt(d) * 4) * 100 + colorLevel(d, net.gradDepth), -1 - bi);
+          const wd = Math.min(net.width[br.a], net.width[br.b]);
+          push(Math.round(wd * 4) * 100 + colorLevel(d, net.gradDepth), -1 - bi);
         }
       });
       ctx.lineCap = "round";
@@ -342,11 +370,11 @@ export default function ForestArt() {
       aria-hidden="true"
     >
       <canvas ref={canvasRef} className={styles.forestCanvas} />
-      {roots.map(([x, y], i) => (
+      {roots.map(([x, y, size], i) => (
         <span
           key={i}
           className={styles.forestNode}
-          style={{ left: pct(x, 1), top: pct(y, 1), width: `max(${pct(NODE_SIZE, AREA.w)}, 6px)` }}
+          style={{ left: pct(x, 1), top: pct(y, 1), width: `max(${pct(NODE_SIZE * (0.6 + 0.45 * size), AREA.w)}, 5px)` }}
         />
       ))}
     </div>
