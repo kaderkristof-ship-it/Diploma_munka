@@ -6,19 +6,20 @@
   pointer-events: none;
 }
 
-/* Az Erdő hálója csak a foltban látszik */
-.forestNetwork {
+/* Erdő: a háló és a fekete kiindulópontok területe */
+.forestArea {
   position: absolute;
-  -webkit-mask-image: url("/erdo-folt.svg");
-  mask-image: url("/erdo-folt.svg");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
 }
 
 .forestCanvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.forestNode {
+  position: absolute;
+  aspect-ratio: 1;
+  background: #000;
+  transform: translate(-50%, -50%);
 }

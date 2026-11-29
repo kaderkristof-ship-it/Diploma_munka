@@ -1,7 +1,7 @@
-import { GREEN, forest, scent } from "@/lib/artwork";
-import GrowingNetwork from "./GrowingNetwork";
+import { GREEN, scent } from "@/lib/artwork";
 export { default as InternetArt } from "./InternetArt";
 export { default as ConversationArt } from "./ConversationArt";
+export { default as ForestArt } from "./ForestArt";
 import styles from "./Artwork.module.css";
 
 /** Közös 1920×1080-as rajzlap: a terv koordinátáival rajzolunk, a böngésző skáláz. */
@@ -23,28 +23,6 @@ function Squares({ nodes, size }: { nodes: [number, number][]; size: number }) {
   );
 }
 
-export function ForestArt() {
-  const { blob } = forest;
-  const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-  return (
-    <>
-      <div
-        className={styles.forestNetwork}
-        style={{
-          left: pct(blob.x, 1920),
-          top: pct(blob.y, 1080),
-          width: pct(blob.w, 1920),
-          height: pct(blob.h, 1080),
-        }}
-      >
-        <GrowingNetwork className={styles.forestCanvas} color={GREEN} />
-      </div>
-      <Stage>
-        <Squares nodes={forest.nodes} size={forest.nodeSize} />
-      </Stage>
-    </>
-  );
-}
 
 export function ScentArt() {
   const lines: string[] = [];
