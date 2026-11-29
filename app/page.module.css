@@ -75,19 +75,28 @@
 
 .sectionText {
   position: absolute;
-  width: 40cqw; /* 767px */
   margin: 0;
   color: var(--text);
-  font-size: max(1.875cqw, 0.6rem); /* 36px */
+  font-size: max(1.667cqw, 0.55rem); /* 32px */
   font-weight: 500;
-  line-height: normal;
+  line-height: 1.125; /* 36px */
 }
 
+/* Jegyzet lent jobbra: fekete címke, szürke érték */
 .note {
   position: absolute;
   margin: 0;
-  font-size: max(1.25cqw, 0.45rem); /* 24px */
+  font-size: max(1.146cqw, 0.45rem); /* 22px */
   font-weight: 500;
-  line-height: normal;
-  white-space: pre;
+  line-height: 1.09; /* 24px */
+}
+
+.note dt,
+.note dd {
+  display: inline;
+  margin: 0;
+}
+
+.note dd {
+  color: #4f4f4f;
 }

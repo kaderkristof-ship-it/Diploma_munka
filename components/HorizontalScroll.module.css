@@ -15,3 +15,64 @@
   width: max-content;
   will-change: transform;
 }
+
+/* A tervlappal azonos méretű, középre igazított réteg a haladásjelzőnek */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.overlayBoard {
+  position: relative;
+  width: min(100vw, 100vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+
+.barLabel {
+  position: absolute;
+  margin: 0;
+  font-size: max(0.9375cqw, 0.5rem); /* 18px */
+  font-weight: 700;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.barLine {
+  position: absolute;
+  height: max(0.15625cqw, 1px); /* 3px */
+  background: #8d8d8d;
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.barMarker {
+  position: absolute;
+  width: max(0.677cqw, 5px); /* 13px */
+  aspect-ratio: 1;
+  background: #8d8d8d;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.2s;
+}
+
+.barMarker.reached {
+  background: #000;
+}
+
+/* Keskeny képernyőn a felirat a sáv fölé kerül, hogy ne lógjon rá a vonalra */
+@container (max-width: 700px) {
+  .barLabel {
+    top: auto !important;
+    bottom: calc(100% + 6px);
+  }
+}
