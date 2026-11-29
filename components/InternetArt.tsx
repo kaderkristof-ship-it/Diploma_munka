@@ -46,7 +46,7 @@ const LINKS: [number, number][] = [
   [2, 1],
 ];
 
-// Extra, szabadon lebegő négyzetek (nincs kapcsolatuk)
+// Extra csomópontok, hogy sűrűbb legyen a háló (a legközelebbiekhez kapcsolódnak)
 const FLOATERS: [number, number][] = [
   [560, 420],
   [880, 250],
@@ -60,8 +60,31 @@ const FLOATERS: [number, number][] = [
   [420, 520],
 ];
 
+// Minden extra csomópont a két legközelebbi csomóponthoz kapcsolódik
+const ALL: [number, number][] = [...HUBS, ...FLOATERS];
+const EXTRA_LINKS: [number, number][] = (() => {
+  const seen = new Set(LINKS.map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`));
+  const out: [number, number][] = [];
+  FLOATERS.forEach((_, fi) => {
+    const i = HUBS.length + fi;
+    const [x, y] = ALL[i];
+    const nearest = ALL.map((p, j) => ({ j, d: Math.hypot(p[0] - x, p[1] - y) }))
+      .filter((n) => n.j !== i)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2);
+    for (const { j } of nearest) {
+      const k = `${Math.min(i, j)}-${Math.max(i, j)}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push([j, i]); // a meglévő csomópontból nő ki az új felé
+    }
+  });
+  return out;
+})();
+const ALL_LINKS = [...LINKS, ...EXTRA_LINKS];
+
 const GROW_MS = 700; // egy kapcsolat kinövése
-const STAGGER_MS = 160; // ennyivel később indul a következő
+const STAGGER_MS = 110; // ennyivel később indul a következő
 
 type Mover = { bx: number; by: number; ax: number; ay: number; fx: number; fy: number; px: number; py: number };
 
@@ -97,7 +120,7 @@ export default function InternetArt() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const movers = [
       ...HUBS.map((p) => makeMover(p, reduceMotion ? 0 : 22)),
-      ...FLOATERS.map((p) => makeMover(p, reduceMotion ? 0 : 70)),
+      ...FLOATERS.map((p) => makeMover(p, reduceMotion ? 0 : 26)),
     ];
 
     let growStart = -1; // mikor kezdtek kinőni a kapcsolatok (-1 = még nem)
@@ -110,7 +133,7 @@ export default function InternetArt() {
         nodeEls[i].setAttribute("x", (x - SIZE / 2).toFixed(1));
         nodeEls[i].setAttribute("y", (y - SIZE / 2).toFixed(1));
       });
-      LINKS.forEach(([a, b], i) => {
+      ALL_LINKS.forEach(([a, b], i) => {
         let p = 0;
         if (growStart >= 0) {
           p = reduceMotion ? 1 : Math.min(1, Math.max(0, (t - growStart - i * STAGGER_MS) / GROW_MS));
@@ -162,12 +185,12 @@ export default function InternetArt() {
   return (
     <svg ref={svgRef} className={styles.stage} viewBox="0 0 1920 1080" fill="none" aria-hidden="true">
       <g fill={GREEN}>
-        {LINKS.map((_, i) => (
+        {ALL_LINKS.map((_, i) => (
           <path key={i} data-link="" />
         ))}
       </g>
       <g fill="#000">
-        {[...HUBS, ...FLOATERS].map(([x, y], i) => (
+        {ALL.map(([x, y], i) => (
           <rect key={i} data-node="" x={x - SIZE / 2} y={y - SIZE / 2} width={SIZE} height={SIZE} />
         ))}
       </g>
