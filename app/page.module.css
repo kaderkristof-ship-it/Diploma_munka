@@ -29,6 +29,23 @@
   color: var(--ink);
 }
 
+/* Késleltetett szövegek: a görgetés után kicsit lemaradva követik a lapot.
+   A --lag értékét a SmoothScroll adja; a szorzó szövegenként más, így szétválnak. */
+.title,
+.subtitle,
+.lead {
+  will-change: transform;
+}
+.title {
+  transform: translateY(calc(var(--lag, 0px) * 0.35));
+}
+.subtitle {
+  transform: translateY(calc(var(--lag, 0px) * 0.6));
+}
+.lead {
+  transform: translateY(calc(var(--lag, 0px) * 0.85));
+}
+
 .title {
   position: absolute;
   left: 9.06vw; /* 174px */
@@ -66,6 +83,8 @@
    A méretek a tervlaphoz igazodnak (cqw), 1px a terven = 100cqw / 1920. */
 .sectionTitle {
   position: absolute;
+  transform: translateX(calc(var(--lag, 0px) * 0.5));
+  will-change: transform;
   margin: 0;
   font-size: max(5cqw, 1.2rem); /* 96px */
   font-weight: 700;
@@ -75,6 +94,8 @@
 
 .sectionText {
   position: absolute;
+  transform: translateX(calc(var(--lag, 0px) * 0.85));
+  will-change: transform;
   margin: 0;
   color: var(--text);
   font-size: max(1.667cqw, 0.55rem); /* 32px */
@@ -85,6 +106,8 @@
 /* Jegyzet lent jobbra: fekete címke, szürke érték */
 .note {
   position: absolute;
+  transform: translateX(calc(var(--lag, 0px) * 1.2));
+  will-change: transform;
   margin: 0;
   font-size: max(1.146cqw, 0.45rem); /* 22px */
   font-weight: 500;

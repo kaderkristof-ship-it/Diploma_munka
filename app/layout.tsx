@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource/turret-road/500.css";
 import "@fontsource/turret-road/700.css";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "Hálózatok – Diploma munka prototípus",
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="hu">
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }
