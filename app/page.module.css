@@ -105,5 +105,5 @@
 }
 
 .note dd {
-  color: #4f4f4f;
+  color: var(--muted);
 }

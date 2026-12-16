@@ -45,13 +45,13 @@
 .barLine {
   position: absolute;
   height: max(0.15625cqw, 1px); /* 3px */
-  background: #8d8d8d;
+  background: var(--track);
 }
 
 .barFill {
   position: absolute;
   inset: 0;
-  background: #000;
+  background: var(--fg);
   transform: scaleX(0);
   transform-origin: left center;
 }
@@ -60,13 +60,13 @@
   position: absolute;
   width: max(0.677cqw, 5px); /* 13px */
   aspect-ratio: 1;
-  background: #8d8d8d;
+  background: var(--track);
   transform: translate(-50%, -50%);
   transition: background-color 0.2s;
 }
 
 .barMarker.reached {
-  background: #000;
+  background: var(--fg);
 }
 
 /* Keskeny képernyőn a felirat a sáv fölé kerül, hogy ne lógjon rá a vonalra */

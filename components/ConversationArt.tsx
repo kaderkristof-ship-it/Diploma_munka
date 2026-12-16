@@ -32,8 +32,7 @@ const GROUPS = conversation.map((g) => {
     const y = iy + (oy - iy) * t;
     const sx = (iw + (ow - iw) * t) / ow;
     const sy = (ih + (oh - ih) * t) / oh;
-    const green = Math.round(255 * t).toString(16).padStart(2, "0");
-    const blue = Math.round(42 * t).toString(16).padStart(2, "0");
+    // belül fehér, kifelé a zöldbe (#00FF2A) vált
     return {
       x,
       y,
@@ -43,7 +42,7 @@ const GROUPS = conversation.map((g) => {
       cy: y + (oh * sy) / 2,
       // a vastagság a terv szerint 9 → 1 px; a skálázást kiegyenlítjük
       w: (9 - 8 * t) / ((sx + sy) / 2),
-      color: `#00${green}${blue}`,
+      color: `rgb(${Math.round(255 * (1 - t))},255,${Math.round(255 - 213 * t)})`,
     };
   });
   return { d: g.d, rings };

@@ -37,7 +37,7 @@ export default function HorizontalScroll({ labels, children }: { labels: string[
       const maxX = track.scrollWidth - window.innerWidth;
       track.style.transform = `translate3d(${(-p * maxX).toFixed(1)}px,0,0)`;
 
-      // haladásjelző: a vonal feketén telik, az elért szakaszok jelölője fekete
+      // haladásjelző: a vonal fehéren telik, az elért szakaszok jelölője kivilágosodik
       if (fillRef.current) fillRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       const pos = p * (count - 1);
       markerRefs.current.forEach((m, i) => m?.classList.toggle(styles.reached, pos >= i - 0.02));

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./Artwork.module.css";
 
 /**
- * Erdő: véletlen helyeken fekete kiindulópontok, amelyekből érhálózat ágazik ki
- * ("space colonization" algoritmus). Az ágak a csomóponttól kifelé feketéből
+ * Erdő: véletlen helyeken (fehér) kiindulópontok, amelyekből érhálózat ágazik ki
+ * ("space colonization" algoritmus). Az ágak a csomóponttól kifelé fehérből
  * világoszöldbe váltanak, és a szomszédos hálók össze is nőhetnek.
  * A növekedést a görgetés vezérli: mire a szakasz teljesen beúszik, kész a háló.
  */
@@ -13,7 +13,7 @@ import styles from "./Artwork.module.css";
 // A hatás területe a 1920×1080-as szakaszon belül (nagyjából középen)
 const AREA = { x: 520, y: 250, w: 900, h: 640 };
 const ROOTS = 9;
-const NODE_SIZE = 16; // fekete kör átmérője a terven (közepes hálónál)
+const NODE_SIZE = 16; // kör átmérője a terven (közepes hálónál)
 
 const SEGMENT = 4; // egy ágszakasz hossza (px)
 const ATTRACT = 34; // ekkora távolságból húz egy vonzópont (px)
@@ -37,7 +37,7 @@ type Net = {
   stepEnd: number[]; // stepEnd[s] = ágpontok száma az s. lépés végén
   bridges: { a: number; b: number; step: number }[];
   width: Float32Array; // a parent→i szakasz vastagsága
-  gradDepth: number; // ennyi lépés alatt vált feketéből zöldre
+  gradDepth: number; // ennyi lépés alatt vált fehérből zöldre
 };
 
 type Root = [x: number, y: number, size: number];
@@ -233,14 +233,14 @@ function simulate(w: number, h: number, roots: Root[]): Net {
 }
 
 
-/** Fekete → világoszöld (#00FF2A) a csomóponttól való távolság szerint. */
+/** Fehér → világoszöld (#00FF2A) a csomóponttól való távolság szerint. */
 function colorLevel(depth: number, grad: number) {
   const f = Math.min(1, depth / grad);
   return Math.round(Math.pow(f, 0.85) * (COLOR_LEVELS - 1));
 }
 const COLORS = Array.from({ length: COLOR_LEVELS }, (_, k) => {
   const f = k / (COLOR_LEVELS - 1);
-  return `rgb(0,${Math.round(255 * f)},${Math.round(42 * f)})`;
+  return `rgb(${Math.round(255 * (1 - f))},255,${Math.round(255 - 213 * f)})`;
 });
 
 export default function ForestArt() {

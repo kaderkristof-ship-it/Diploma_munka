@@ -5,7 +5,7 @@ import { GREEN } from "@/lib/artwork";
 import styles from "./Artwork.module.css";
 
 /**
- * Internet: lebegő fekete csomópontok. Amikor odagörgetsz, a zöld kapcsolatok
+ * Internet: lebegő (fehér) csomópontok. Amikor odagörgetsz, a zöld kapcsolatok
  * egymás után kinőnek a csomópontok között, és utána megmaradnak, miközben a
  * négyzetek folyamatosan mozognak (a kapcsolatok követik őket).
  */
@@ -189,7 +189,7 @@ export default function InternetArt() {
           <path key={i} data-link="" />
         ))}
       </g>
-      <g fill="#000">
+      <g fill="var(--fg)">
         {ALL.map(([x, y], i) => (
           <rect key={i} data-node="" x={x - SIZE / 2} y={y - SIZE / 2} width={SIZE} height={SIZE} />
         ))}

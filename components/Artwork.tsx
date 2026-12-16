@@ -15,7 +15,7 @@ function Stage({ children }: { children: React.ReactNode }) {
 
 function Squares({ nodes, size }: { nodes: [number, number][]; size: number }) {
   return (
-    <g fill="#000">
+    <g fill="var(--fg)">
       {nodes.map(([x, y]) => (
         <rect key={`${x}-${y}`} x={x} y={y} width={size} height={size} />
       ))}
@@ -36,7 +36,7 @@ export function ScentArt() {
   return (
     <Stage>
       <g transform={`translate(${scent.x} ${scent.y})`}>
-        <path d={lines.join("")} stroke="#000" strokeWidth={3} />
+        <path d={lines.join("")} stroke="var(--fg)" strokeWidth={3} />
         <path d={scent.green.join("")} stroke="#00FF30" strokeWidth={4} />
       </g>
     </Stage>
