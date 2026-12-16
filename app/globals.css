@@ -1,8 +1,14 @@
-/* Színek és méretek a Figma "D_Teszt" frame alapján (1920px széles terv).
-   A méretek vw-ben vannak, hogy minden képernyőszélességen arányos maradjon. */
+/* Színek és betű a Figma "D_Teszt" terv alapján (1920px széles terv).
+   A méretek vw-ben vannak, hogy minden szélességen arányos maradjon. */
 :root {
-  --lime: #d9fd83;
-  --ink: #171715;
+  /* 2026-12-16: invertált színek – fekete háttér, fehér szöveg és elemek */
+  --ink: #e8e8ea;
+  --text: #e1e1e1;
+  --green: #00ff2a;
+  --bg: #000000;
+  --fg: #ffffff;
+  --muted: #b0b0b0; /* a jegyzetek értékei */
+  --track: #727272; /* a haladásjelző még be nem járt része */
 }
 
 *,
@@ -18,8 +24,8 @@ body {
 }
 
 body {
-  background: var(--ink);
-  color: var(--ink);
-  font-family: "Inter", system-ui, sans-serif;
-  font-weight: 400;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Turret Road", system-ui, sans-serif;
+  font-weight: 500;
 }
